@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Alerts{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2>Security Alerts</h2>
+        <p class="text-muted">Review past emergency events and system notifications.</p>
+    </div>
+
+    <div class="glass-panel">
+        {% if alerts %}
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                {% for alert in alerts %}
+                    <div class="glass-panel" style="padding: 1.5rem; border-left: 4px solid {% if alert.severity == 'critical' %}var(--danger){% elif alert.severity == 'high' %}var(--warning){% else %}var(--primary){% endif %}; position: relative;">
+                        
+                        <div class="d-flex justify-between align-center mb-2">
+                            <h4 style="display: flex; align-items: center; gap: 8px;">
+                                {% if alert.alert_type == 'SOS' %}
+                                    <i class="fa-solid fa-triangle-exclamation text-danger"></i>
+                                {% elif alert.alert_type == 'ROUTE_DEVIATION' %}
+                                    <i class="fa-solid fa-route text-warning"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-bell text-primary"></i>
+                                {% endif %}
+                                {{ alert.alert_type }}
+                            </h4>
+                            <div class="text-muted" style="font-size: 0.85rem;">
+                                {{ alert.created_at }}
+                            </div>
+                        </div>
+
+                        <p class="mb-2" style="font-size: 0.95rem;">{{ alert.message }}</p>
+
+                        {% if alert.pickup and alert.dropoff %}
+                            <div class="text-muted mb-3" style="font-size: 0.85rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px;">
+                                <strong>Ride Context:</strong> {{ alert.pickup }} &rarr; {{ alert.dropoff }}
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-between align-center">
+                            <div>
+                                {% if alert.resolved %}
+                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> Resolved</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Unresolved Action Needed</span>
+                                {% endif %}
+                            </div>
+                            {% if not alert.resolved %}
+                                <button class="btn btn-sm btn-outline text-success" onclick="resolveAlert({{ alert.id }})" style="border-color: rgba(16, 185, 129, 0.3);">
+                                    Mark as Resolved
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 3rem; color: var(--text-muted);">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(16, 185, 129, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                    <i class="fa-solid fa-check text-success" style="font-size: 3rem;"></i>
+                </div>
+                <h3 class="text-success mb-2">All Clear!</h3>
+                <p>You have no active alerts or security events.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    async function resolveAlert(id) {
+        try {
+            await axios.post(`/api/alerts/${id}/resolve`);
+            showToast('Alert resolved', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+            showToast('Failed to resolve alert', 'error');
+        }
+    }
+</script>
+{% endblock %}

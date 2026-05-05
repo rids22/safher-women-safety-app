@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Book a Ride{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2>Book a Safe Ride</h2>
+        <p class="text-muted">Verified drivers and real-time safety tracking.</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <!-- Booking Form -->
+        <div class="glass-panel">
+            <h3 class="mb-3">Ride Details</h3>
+            <form id="book-ride-form">
+                <div id="booking-error" class="alert alert-error" style="display: none;"></div>
+
+                <div class="form-group">
+                    <label class="form-label">Pickup Location</label>
+                    <select id="pickup" class="form-control" required>
+                        <option value="">Select pickup point...</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc }}">{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Drop-off Location</label>
+                    <select id="dropoff" class="form-control" required>
+                        <option value="">Select drop-off point...</option>
+                        {% for loc in locations %}
+                            <option value="{{ loc }}">{{ loc }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block mt-2" id="btn-submit-booking">
+                    <span id="booking-text">Find Safe Ride</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Safety Features Highlight -->
+        <div class="glass-panel" style="background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(139, 92, 246, 0.1));">
+            <h3 class="mb-3">Why choose SafHer?</h3>
+            
+            <div class="d-flex gap-3 mb-3">
+                <div style="font-size: 1.5rem; color: var(--primary);"><i class="fa-solid fa-check-circle"></i></div>
+                <div>
+                    <h4>Verified Drivers</h4>
+                    <p class="text-muted" style="font-size: 0.9rem;">All our drivers undergo strict background checks and verification.</p>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-3">
+                <div style="font-size: 1.5rem; color: var(--primary);"><i class="fa-solid fa-route"></i></div>
+                <div>
+                    <h4>Route Deviation Alerts</h4>
+                    <p class="text-muted" style="font-size: 0.9rem;">Automatic alerts triggered if the driver deviates from the planned route.</p>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mb-3">
+                <div style="font-size: 1.5rem; color: var(--primary);"><i class="fa-solid fa-shield-heart"></i></div>
+                <div>
+                    <h4>Instant SOS</h4>
+                    <p class="text-muted" style="font-size: 0.9rem;">One-tap SOS alerts trusted contacts with your live location.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/book_ride.js') }}"></script>
+{% endblock %}

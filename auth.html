@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Authentication{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh;
+    }
+    .auth-card {
+        width: 100%;
+        max-width: 450px;
+    }
+    .auth-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .auth-header i {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 1rem;
+    }
+    .toggle-auth {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container animate-fade-in">
+    <div class="glass-panel auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h2 id="auth-title">{% if mode == 'login' %}Welcome Back{% else %}Create Account{% endif %}</h2>
+            <p class="text-muted" id="auth-subtitle">{% if mode == 'login' %}Sign in to your SafHer account{% else %}Join SafHer for secure rides{% endif %}</p>
+        </div>
+
+        <form id="auth-form" data-mode="{{ mode }}">
+            <div id="error-msg" class="alert alert-error" style="display: none;"></div>
+
+            {% if mode == 'login' %}
+            <div id="register-fields" style="display: none;">
+            {% else %}
+            <div id="register-fields" style="display: block;">
+            {% endif %}
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="name" class="form-control" placeholder="Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+91 9876543210">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="email" class="form-control" placeholder="you@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" placeholder="********" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block mt-2">
+                <span id="btn-text">{% if mode == 'login' %}Sign In{% else %}Register{% endif %}</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="toggle-auth">
+            {% if mode == 'login' %}
+                Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+            {% else %}
+                Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+            {% endif %}
+        </div>
+        
+        <div class="text-center mt-4">
+            <button id="btn-demo" class="btn btn-outline btn-sm">Load Demo Data</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

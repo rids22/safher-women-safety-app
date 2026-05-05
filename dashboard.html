@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Dashboard{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-between align-center mb-4">
+        <div>
+            <h2>Hello, {{ user.name }} 👋</h2>
+            <p class="text-muted">Stay safe and track your rides effortlessly.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('main.book_ride') }}" class="btn btn-primary">
+                <i class="fa-solid fa-car"></i> Book New Ride
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-3 gap-4 mb-4">
+        <div class="glass-panel">
+            <div class="d-flex justify-between align-center mb-2">
+                <h4 class="text-muted">Total Rides</h4>
+                <div style="background: rgba(139, 92, 246, 0.2); color: var(--primary); padding: 8px; border-radius: 8px;">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+            </div>
+            <h2>{{ total_rides }}</h2>
+        </div>
+
+        <div class="glass-panel">
+            <div class="d-flex justify-between align-center mb-2">
+                <h4 class="text-muted">Active Alerts</h4>
+                <div style="background: rgba(239, 68, 68, 0.2); color: var(--danger); padding: 8px; border-radius: 8px;">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+            </div>
+            <h2>{{ alert_count }}</h2>
+            {% if alert_count > 0 %}
+                <a href="{{ url_for('main.alerts') }}" class="text-danger" style="font-size: 0.8rem;">Review alerts <i class="fa-solid fa-arrow-right"></i></a>
+            {% endif %}
+        </div>
+
+        <div class="glass-panel">
+            <div class="d-flex justify-between align-center mb-2">
+                <h4 class="text-muted">Emergency Contacts</h4>
+                <div style="background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 8px; border-radius: 8px;">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+            </div>
+            <h2>Secure</h2>
+            <a href="{{ url_for('main.contacts') }}" class="text-success" style="font-size: 0.8rem;">Manage Contacts <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Recent Rides -->
+    <div class="glass-panel">
+        <div class="d-flex justify-between align-center mb-3">
+            <h3>Recent Rides</h3>
+            <a href="{{ url_for('main.ride_history') }}" class="btn btn-outline btn-sm">View All</a>
+        </div>
+
+        {% if recent_rides %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--card-border); color: var(--text-muted);">
+                            <th style="padding: 12px;">Date</th>
+                            <th style="padding: 12px;">Route</th>
+                            <th style="padding: 12px;">Driver</th>
+                            <th style="padding: 12px;">Status</th>
+                            <th style="padding: 12px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ride in recent_rides %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 12px;">{{ ride.created_at.strftime('%Y-%m-%d') if ride.created_at else '' }}</td>
+                            <td style="padding: 12px;">
+                                <div style="font-weight: 500;">{{ ride.pickup }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">to {{ ride.dropoff }}</div>
+                            </td>
+                            <td style="padding: 12px;">{{ ride.driver_name }}</td>
+                            <td style="padding: 12px;">
+                                {% if ride.status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif ride.status == 'started' or ride.status == 'ongoing' %}
+                                    <span class="badge badge-warning">Active</span>
+                                {% else %}
+                                    <span class="badge badge-primary">{{ ride.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px;">
+                                {% if ride.status == 'started' or ride.status == 'ongoing' %}
+                                    <a href="{{ url_for('main.active_ride', ride_id=ride.id) }}" class="btn btn-primary" style="padding: 4px 12px; font-size: 0.8rem;">Track</a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 2rem; color: var(--text-muted);">
+                <i class="fa-solid fa-car-side" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No recent rides found.</p>
+                <a href="{{ url_for('main.book_ride') }}" class="btn btn-primary mt-2">Book your first ride</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

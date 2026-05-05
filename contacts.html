@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Emergency Contacts{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-flex justify-between align-center mb-4">
+        <div>
+            <h2>Trusted Contacts</h2>
+            <p class="text-muted">People who will be notified if you trigger an SOS.</p>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('add-contact-form').style.display='block';">
+            <i class="fa-solid fa-plus"></i> Add Contact
+        </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+        <!-- Contact List -->
+        <div>
+            {% if contacts %}
+                <div class="d-flex" style="flex-direction: column; gap: 1rem;">
+                    {% for contact in contacts %}
+                        <div class="glass-panel d-flex justify-between align-center" style="padding: 1rem 1.5rem;">
+                            <div class="d-flex align-center gap-3">
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(139, 92, 246, 0.2); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                    {{ contact.name[0] }}
+                                </div>
+                                <div>
+                                    <h4 style="margin: 0; line-height: 1.2;">{{ contact.name }}</h4>
+                                    <div class="text-muted" style="font-size: 0.85rem;">
+                                        {{ contact.relationship }} &bull; {{ contact.phone }}
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn btn-outline btn-sm text-danger" aria-label="Delete Contact" onclick="deleteContact({{ contact.id }})" style="padding: 0.5rem; border-color: rgba(239, 68, 68, 0.3);">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass-panel text-center" style="padding: 3rem;">
+                    <i class="fa-solid fa-user-shield text-muted" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <p class="text-muted">You haven't added any emergency contacts yet.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Add Contact Form (Hidden by default) -->
+        <div id="add-contact-form" class="glass-panel" style="display: none; align-self: start;">
+            <h3 class="mb-3">Add New Contact</h3>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="c-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" id="c-phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Relationship</label>
+                    <select id="c-rel" class="form-control" required>
+                        <option value="">Select relationship...</option>
+                        <option value="Parent">Parent</option>
+                        <option value="Sibling">Sibling</option>
+                        <option value="Spouse/Partner">Spouse/Partner</option>
+                        <option value="Friend">Friend</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Contact</button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('add-contact-form').style.display='none';">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('contactForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('c-name').value;
+        const phone = document.getElementById('c-phone').value;
+        const relationship = document.getElementById('c-rel').value;
+
+        try {
+            const res = await axios.post('/api/contacts', { name, phone, relationship });
+            if(res.data.success) {
+                showToast('Contact added successfully!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            }
+        } catch (err) {
+            showToast(err.response?.data?.message || 'Error adding contact', 'error');
+        }
+    });
+
+    async function deleteContact(id) {
+        const result = await Swal.fire({
+            title: 'Remove Contact?',
+            text: "This contact will no longer receive your SOS alerts.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#334155',
+            confirmButtonText: 'Yes, remove them',
+            background: '#1e293b',
+            color: '#f8fafc'
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+            await axios.delete(`/api/contacts/${id}`);
+            showToast('Contact removed', 'success');
+            setTimeout(() => window.location.reload(), 1000);
+        } catch (err) {
+            showToast('Error deleting contact', 'error');
+        }
+    }
+</script>
+{% endblock %}

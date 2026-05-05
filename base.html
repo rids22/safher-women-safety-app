@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafHer - Women Ride Safety{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% if session.get('user_id') %}
+    <nav class="navbar animate-fade-in">
+        <a href="{{ url_for('main.dashboard') }}" class="navbar-brand">
+            <i class="fa-solid fa-shield-halved"></i> SafHer
+        </a>
+        <div class="navbar-nav">
+            <a href="{{ url_for('main.dashboard') }}" class="nav-link"><i class="fa-solid fa-home"></i> Dashboard</a>
+            <a href="{{ url_for('main.book_ride') }}" class="nav-link"><i class="fa-solid fa-car"></i> Book Ride</a>
+            <a href="{{ url_for('main.ride_history') }}" class="nav-link"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+            <a href="{{ url_for('main.contacts') }}" class="nav-link"><i class="fa-solid fa-user-group"></i> Contacts</a>
+            <a href="{{ url_for('main.alerts') }}" class="nav-link"><i class="fa-solid fa-bell"></i> Alerts</a>
+            <a href="{{ url_for('main.profile') }}" class="nav-link"><i class="fa-solid fa-user"></i> Profile</a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-link"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} animate-fade-in">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Axios for API calls -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Toastify JS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Global Helper Script -->
+    <script>
+        // Helper function for showing toasts
+        function showToast(message, type='success') {
+            Toastify({
+                text: message,
+                duration: 3000,
+                close: true,
+                gravity: "top", 
+                position: "right", 
+                style: {
+                    background: type === 'success' ? "linear-gradient(to right, #10b981, #34d399)" : "linear-gradient(to right, #ef4444, #f87171)",
+                    borderRadius: "8px",
+                    fontFamily: "'Inter', sans-serif"
+                }
+            }).showToast();
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

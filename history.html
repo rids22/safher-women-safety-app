@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}SafHer - Ride History{% endblock %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="mb-4">
+        <h2>Ride History</h2>
+        <p class="text-muted">Review your past rides and driver details.</p>
+    </div>
+
+    <div class="glass-panel">
+        {% if rides %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--card-border); color: var(--text-muted);">
+                            <th style="padding: 12px;">Date</th>
+                            <th style="padding: 12px;">Route</th>
+                            <th style="padding: 12px;">Driver Info</th>
+                            <th style="padding: 12px;">Duration / Fare</th>
+                            <th style="padding: 12px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ride in rides %}
+                        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                            <td style="padding: 12px;">
+                                <div style="font-weight: 500;">{{ ride.created_at.strftime('%Y-%m-%d') if ride.created_at else '' }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ ride.created_at.strftime('%H:%M') if ride.created_at else '' }}</div>
+                            </td>
+                            <td style="padding: 12px;">
+                                <div><i class="fa-solid fa-location-dot text-primary"></i> {{ ride.pickup }}</div>
+                                <div><i class="fa-solid fa-flag-checkered text-success"></i> {{ ride.dropoff }}</div>
+                            </td>
+                            <td style="padding: 12px;">
+                                <div style="font-weight: 500;">{{ ride.driver_name }}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted);">{{ ride.driver_vehicle }} ({{ ride.driver_plate }})</div>
+                            </td>
+                            <td style="padding: 12px;">
+                                {% if ride.actual_duration %}
+                                    {{ ride.actual_duration }} mins
+                                {% else %}
+                                    -
+                                {% endif %}
+                                <br>
+                                <span class="text-success" style="font-weight: 600;">₹{{ ride.fare }}</span>
+                            </td>
+                            <td style="padding: 12px;">
+                                {% if ride.status == 'completed' %}
+                                    <span class="badge badge-success">Completed</span>
+                                {% elif ride.status == 'cancelled' %}
+                                    <span class="badge badge-danger">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-primary">{{ ride.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center" style="padding: 3rem; color: var(--text-muted);">
+                <i class="fa-solid fa-route" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                <p>No past rides found.</p>
+                <a href="{{ url_for('main.book_ride') }}" class="btn btn-primary mt-2">Book a ride</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
